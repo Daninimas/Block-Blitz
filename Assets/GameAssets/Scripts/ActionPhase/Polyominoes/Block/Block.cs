@@ -1,13 +1,11 @@
 using System;
+using DG.Tweening;
 using UnityEngine;
 
 namespace GameAssets.Scripts.ActionPhase
 {
     public class Block : MonoBehaviour
     {
-        private static readonly int Show = Animator.StringToHash("Show");
-        private static readonly int Hide = Animator.StringToHash("Hide");
-
         [System.Serializable]
         public class BlockColorData : ICloneable
         {
@@ -32,11 +30,28 @@ namespace GameAssets.Scripts.ActionPhase
         [SerializeField] private SpriteRenderer leftSpriteRenderer;
         [SerializeField] private SpriteRenderer rightSpriteRenderer;
         
-        [Header("Animator")]
-        [SerializeField] private Animator blockAnimator;
-        
         private BlockColorData _currentBlockColorData;
         private BlockColorData _highlightColorData;
+        private SpriteRenderer[] _spriteRenderers;
+        private Vector3 _initialScale;
+        private Sequence _animationSequence;
+        private Tween _scheduledHideTween;
+
+
+        private void Awake()
+        {
+            _initialScale = transform.localScale;
+            _spriteRenderers = new[]
+            {
+                mainSpriteRenderer, glowSpriteRenderer, semiGlowSpriteRenderer,
+                topSpriteRenderer, bottomSpriteRenderer, leftSpriteRenderer, rightSpriteRenderer
+            };
+        }
+
+        private void OnDestroy()
+        {
+            CancelAnimation();
+        }
 
         
         public void SetUp(BlockColorData blockColorData, BlockColorData highlightColorData)
@@ -82,14 +97,75 @@ namespace GameAssets.Scripts.ActionPhase
 
         #region Animations
         
-        public void DoShowAnimation()
+        public void DoShowAnimation(float delay = 0f)
         {
-            blockAnimator.SetTrigger(Show);
+            CancelAnimation();
+
+            var targetColors = new Color[_spriteRenderers.Length];
+            for (int i = 0; i < _spriteRenderers.Length; i++)
+            {
+                targetColors[i] = _spriteRenderers[i].color;
+                SetAlpha(_spriteRenderers[i], 0f);
+            }
+
+            transform.localScale = Vector3.zero;
+            _animationSequence = DOTween.Sequence()
+                .SetLink(gameObject)
+                .AppendInterval(Mathf.Max(0f, delay))
+                .Append(transform.DOScale(_initialScale, 0.22f).SetEase(Ease.OutBack));
+
+            for (int i = 0; i < _spriteRenderers.Length; i++)
+                _animationSequence.Join(_spriteRenderers[i].DOColor(targetColors[i], 0.18f));
         }
         
-        public void DoHideAnimation()
+        public void DoHideAnimation(float delay = 0f)
         {
-            blockAnimator.SetTrigger(Hide);
+            _scheduledHideTween?.Kill();
+            _scheduledHideTween = null;
+
+            if (delay > 0f)
+            {
+                _scheduledHideTween = DOVirtual.DelayedCall(delay, StartHideAnimation)
+                    .SetLink(gameObject);
+                return;
+            }
+
+            StartHideAnimation();
+        }
+
+        private void StartHideAnimation()
+        {
+            _scheduledHideTween = null;
+            _animationSequence?.Kill();
+
+            _animationSequence = DOTween.Sequence()
+                .SetLink(gameObject)
+                .Append(transform.DOScale(_initialScale * 1.08f, 0.08f).SetEase(Ease.OutQuad));
+
+            for (int i = 0; i < _spriteRenderers.Length; i++)
+                _animationSequence.Join(_spriteRenderers[i].DOFade(0f, 0.14f));
+
+            _animationSequence.Append(transform.DOScale(Vector3.zero, 0.14f).SetEase(Ease.InBack))
+                .OnComplete(() =>
+                {
+                    transform.localScale = _initialScale;
+                    gameObject.SetActive(false);
+                });
+        }
+
+        public void CancelAnimation()
+        {
+            _animationSequence?.Kill();
+            _animationSequence = null;
+            _scheduledHideTween?.Kill();
+            _scheduledHideTween = null;
+        }
+
+        private static void SetAlpha(SpriteRenderer spriteRenderer, float alpha)
+        {
+            Color color = spriteRenderer.color;
+            color.a = alpha;
+            spriteRenderer.color = color;
         }
         
         #endregion

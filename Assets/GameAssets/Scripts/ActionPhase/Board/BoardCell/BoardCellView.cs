@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -21,11 +20,6 @@ namespace GameAssets.Scripts.ActionPhase
         [SerializeField] private ParticleSystem highlightedParticleSystem;
         [SerializeField] private SortingGroup sortingGroup;
         
-        private Block.BlockColorData _usedBlockColorData;
-        
-        private Coroutine _updateVisualsCoroutine;
-
-
         public void SetUp()
         {
             usedBlock.SetUp(null, 
@@ -41,20 +35,18 @@ namespace GameAssets.Scripts.ActionPhase
         
         public void SetEmptyVisuals()
         {
-            StopPreviousUpdateVisualsCoroutine();
+            usedBlock.CancelAnimation();
 
             HideHighlightedElements();
             usedBlock.gameObject.SetActive(false);
             cellSpriteRenderer.color = emptyColor;
         }
 
-        public void DoHideAnimation()
+        public void DoHideAnimation(float delay = 0f)
         {
-            StopPreviousUpdateVisualsCoroutine();
-            
             HideHighlightedElements();
             
-            usedBlock.DoHideAnimation();
+            usedBlock.DoHideAnimation(delay);
             cellSpriteRenderer.color = emptyColor;
         }
 
@@ -64,8 +56,6 @@ namespace GameAssets.Scripts.ActionPhase
         
         public void SetHighlightedVisuals()
         {
-            StopPreviousUpdateVisualsCoroutine();
-            
             highlightedParticleSystem.gameObject.SetActive(true);
             
             highlightedAuraSpriteRenderer.gameObject.SetActive(true);
@@ -77,8 +67,6 @@ namespace GameAssets.Scripts.ActionPhase
         
         public void SetUnhighlightedVisuals()
         {
-            StopPreviousUpdateVisualsCoroutine();
-            
             HideHighlightedElements();
             
             sortingGroup.sortingOrder = initialSortingOrder;
@@ -98,58 +86,31 @@ namespace GameAssets.Scripts.ActionPhase
         
         public void SetUsedVisualsInstant(Block.BlockColorData blocksColorData)
         {
-            StopPreviousUpdateVisualsCoroutine();
-            
-            _usedBlockColorData = blocksColorData;
-            
             SetUsedVisuals(blocksColorData);
         }
         
         public void SetUsedVisualsWithDelay(Block.BlockColorData blocksColorData, float delay)
         {
-            StopPreviousUpdateVisualsCoroutine();
-            
-            _usedBlockColorData = blocksColorData;
-
-            _updateVisualsCoroutine = StartCoroutine(WaitAndSetUsedVisuals(blocksColorData, delay));
-        }
-        
-        private IEnumerator WaitAndSetUsedVisuals(Block.BlockColorData blocksColorData, float delay)
-        {
-            yield return new WaitForSeconds(delay);
-            
-            SetUsedVisuals(blocksColorData);
-            
-            _updateVisualsCoroutine = null;
+            SetUsedVisuals(blocksColorData, delay);
         }
 
-        private void SetUsedVisuals(Block.BlockColorData blocksColorData)
+        private void SetUsedVisuals(Block.BlockColorData blocksColorData, float delay = 0f)
         {
             HideHighlightedElements();
             
             usedBlock.gameObject.SetActive(true);
             usedBlock.SetBlockColors(blocksColorData);
-            usedBlock.DoShowAnimation();
+            usedBlock.DoShowAnimation(delay);
         }
 
         #endregion
 
         public void SetHoveredVisuals()
         {
-            StopPreviousUpdateVisualsCoroutine();
-            
             cellSpriteRenderer.color = hoverColor;
         }
 
         #endregion
 
-        private void StopPreviousUpdateVisualsCoroutine()
-        {
-            if (_updateVisualsCoroutine != null)
-            {
-                StopCoroutine(_updateVisualsCoroutine);
-                _updateVisualsCoroutine = null;
-            }
-        }
     }
 }

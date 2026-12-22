@@ -275,7 +275,6 @@ GameObject:
   - component: {fileID: 4227370168575424310}
   - component: {fileID: 69057891974863836}
   - component: {fileID: 6617577581174313321}
-  - component: {fileID: 1208608393037660985}
   m_Layer: 5
   m_Name: AddedScoreContainer
   m_TagString: Untagged
@@ -393,27 +392,6 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
---- !u!95 &1208608393037660985
-Animator:
-  serializedVersion: 5
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2813206463465618617}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 7bb2f90cbb5575d44b770d32d4a67e58, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &3946005244447543059
 GameObject:
   m_ObjectHideFlags: 0
@@ -849,7 +827,6 @@ MonoBehaviour:
   hiScoreText: {fileID: 4685444555529717233}
   addedScoreLabel: {fileID: 2813206463465618617}
   addedScoreText: {fileID: 3973873043757242320}
-  addedScoreAnimator: {fileID: 1208608393037660985}
   newRecordScreenMessage: {fileID: 2136209453241828485}
   newRecordLabel: {fileID: 6800499124898872704}
 --- !u!1 &6047888774190938458

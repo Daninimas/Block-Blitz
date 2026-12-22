@@ -54,11 +54,11 @@ namespace GameAssets.Scripts.ActionPhase
             _view.SetEmptyVisuals();
         }
 
-        public void ClearUsedBlock()
+        public void ClearUsedBlock(float animationDelay = 0f)
         {
             currentState = CellState.Free;
 
-            _view.DoHideAnimation();
+            _view.DoHideAnimation(animationDelay);
         }
 
         public void SetUsed(Block.BlockColorData blocksColorData, float delay = 0f)

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DG.Tweening;
 using GameAssets.Scripts.Managers.Audio;
 using GameAssets.Scripts.Tools;
 using UnityEngine;
@@ -37,8 +38,16 @@ namespace GameAssets.Scripts.ActionPhase
         
         private bool _isOnDrag;
         private bool _canBeDropped;
+        private Tween _scaleTween;
+        private Tween _returnTween;
         
         public static event Action<Polyomino> OnPolyominoSuccessfullyPlaced;
+
+        private void OnDestroy()
+        {
+            _scaleTween?.Kill();
+            _returnTween?.Kill();
+        }
 
         public void SetUp(int[,] blocksShape, Block.BlockColorData blockColorData)
         {
@@ -126,6 +135,7 @@ namespace GameAssets.Scripts.ActionPhase
         {
             _isOnDrag = true;
             _canBeDropped = false;
+            _returnTween?.Kill();
             
             AudioManager.Instance.PlaySound("DragPolyomino");
             
@@ -169,7 +179,10 @@ namespace GameAssets.Scripts.ActionPhase
             
             if (!_canBeDropped)
             {
-                blockContainer.transform.localPosition = Vector3.zero;
+                _returnTween?.Kill();
+                _returnTween = blockContainer.DOLocalMove(Vector3.zero, 0.2f)
+                    .SetEase(Ease.OutBack)
+                    .SetLink(gameObject);
                 ActionPhaseManager.Instance.board.ClearHoveredCells();
                 
                 AudioManager.Instance.PlaySound("ReturnPolyomino");
@@ -204,7 +217,10 @@ namespace GameAssets.Scripts.ActionPhase
 
         private void ChangeScale(Vector2 scale)
         {
-            blockContainer.localScale = scale;
+            _scaleTween?.Kill();
+            _scaleTween = blockContainer.DOScale(scale, 0.16f)
+                .SetEase(Ease.OutBack)
+                .SetLink(gameObject);
         }
 
         public uint GetBlocksCount()

@@ -210,10 +210,10 @@ namespace GameAssets.Scripts.ActionPhase
 
         private void ConfirmHoveredCellsAsPlacedPolyomino(Polyomino polyomino)
         {
-            SetHoveredCellsAsUsedWithAnimation(polyomino.blocksColorData);
+            float placementAnimationDuration = SetHoveredCellsAsUsedWithAnimation(polyomino.blocksColorData);
             _hoveredCells.Clear();
             
-            ScoreFullRowsAndColumns();
+            ScoreFullRowsAndColumns(placementAnimationDuration);
             
             OnPolyominoPlacedAndScored?.Invoke(polyomino, _highlightedFullRows, _highlightedFullColumns);
             
@@ -221,7 +221,7 @@ namespace GameAssets.Scripts.ActionPhase
             _highlightedFullColumns.Clear();
         }
 
-        private void SetHoveredCellsAsUsedWithAnimation(Block.BlockColorData blocksColorData)
+        private float SetHoveredCellsAsUsedWithAnimation(Block.BlockColorData blocksColorData)
         {
             float currentDelay = _boardModel.boardData.useCellsAnimationStartDelay;
             
@@ -231,16 +231,23 @@ namespace GameAssets.Scripts.ActionPhase
                 
                 currentDelay += _boardModel.boardData.useCellsAnimationInterDelay;
             }
+
+            return Mathf.Max(0f, currentDelay - _boardModel.boardData.useCellsAnimationInterDelay) + 0.22f;
         }
 
-        private void ScoreFullRowsAndColumns()
+        private void ScoreFullRowsAndColumns(float placementAnimationDuration)
         {
+            var cellsToClear = new List<BoardCell>();
+            var uniqueCells = new HashSet<BoardCell>();
+
             // Rows
             foreach (var highlightedFullRow in _highlightedFullRows)
             {
                 for (int c = 0; c < _grid.GetLength(1); c++)
                 {
-                    _grid[highlightedFullRow, c].ClearUsedBlock();
+                    var cell = _grid[highlightedFullRow, c];
+                    if (uniqueCells.Add(cell))
+                        cellsToClear.Add(cell);
                 }
             }
             
@@ -249,12 +256,21 @@ namespace GameAssets.Scripts.ActionPhase
             {
                 for (int r = 0; r < _grid.GetLength(0); r++)
                 {
-                    _grid[r, highlightedFullColumn].ClearUsedBlock();
+                    var cell = _grid[r, highlightedFullColumn];
+                    if (uniqueCells.Add(cell))
+                        cellsToClear.Add(cell);
                 }
             }
             
             if(_highlightedFullColumns.Count == 0 && _highlightedFullRows.Count == 0)
                 return;
+
+            float clearDelay = placementAnimationDuration;
+            foreach (var cell in cellsToClear)
+            {
+                cell.ClearUsedBlock(clearDelay);
+                clearDelay += _boardModel.boardData.useCellsAnimationInterDelay;
+            }
             
             AudioManager.Instance.PlaySound("ScoreLine");
         }
