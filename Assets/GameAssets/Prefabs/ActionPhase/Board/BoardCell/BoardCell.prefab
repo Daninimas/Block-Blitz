@@ -84,10 +84,10 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: -1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 68418bc6b2f03e746971fc01f03990f5, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Sprite: {fileID: 21300000, guid: ff8ded14f4002c4449c0aaed35dfeea4, type: 3}
+  m_Color: {r: 0.17254902, g: 0.19607843, b: 0.4392157, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -111,9 +111,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   cellSpriteRenderer: {fileID: 3830735779703891559}
   usedBlock: {fileID: 3590913006846018904}
-  emptyColor: {r: 1, g: 1, b: 1, a: 1}
+  emptyColor: {r: 0.17254902, g: 0.19607843, b: 0.4392157, a: 1}
   initialSortingOrder: 0
-  hoverColor: {r: 0.33962262, g: 0.33962262, b: 0.33962262, a: 1}
+  hoverColor: {r: 0.4, g: 0.4509804, b: 0.84705883, a: 1}
   highlightedAuraSpriteRenderer: {fileID: 980680872770923401}
   highlightedParticleSystem: {fileID: 7419601063869481570}
   sortingGroup: {fileID: 572738059928482790}
@@ -159,7 +159,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 10.7, y: 10.7, z: 0.46343568}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 6147003366166551519}
@@ -213,8 +213,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 578cef31d0313204292506279aae962f, type: 3}
-  m_Color: {r: 1, g: 0.9490196, b: 0, a: 1}
+  m_Sprite: {fileID: 21300000, guid: 002d226d82fb0674f9dcb75aa3fec5fb, type: 3}
+  m_Color: {r: 1, g: 0.8235294, b: 0.24705882, a: 0.6}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0

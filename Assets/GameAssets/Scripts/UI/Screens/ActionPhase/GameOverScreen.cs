@@ -20,6 +20,8 @@ namespace GameAssets.Scripts.UI.Screens
         [SerializeField] private TMPro.TextMeshProUGUI scoreValueText;
         [SerializeField] private TMPro.TextMeshProUGUI hiScoreValueText;
         [SerializeField] private GameObject[] newRecordElements;
+        [SerializeField] private Color scoreColor = Color.white;
+        [SerializeField] private Color newRecordScoreColor = Color.white;
         [SerializeField] private float playMusicDelay;
 
         public override void Setup(object data)
@@ -42,6 +44,8 @@ namespace GameAssets.Scripts.UI.Screens
 
         private void ActivateNewRecordElements(bool isNewRecord)
         {
+            scoreValueText.color = isNewRecord ? newRecordScoreColor : scoreColor;
+            
             foreach (GameObject newRecordElement in newRecordElements)
             {
                 newRecordElement.SetActive(isNewRecord);

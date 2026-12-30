@@ -16,6 +16,8 @@ namespace GameAssets.Scripts.ActionPhase
             public Color bottomColor;
             public Color leftColor;
             public Color rightColor;
+            [Tooltip("Relief drawn over the block. If it is empty, the block keeps the motif it already has")]
+            public Sprite motifSprite;
             public object Clone()
             {
                 return this.MemberwiseClone();
@@ -110,6 +112,10 @@ namespace GameAssets.Scripts.ActionPhase
             bottomSpriteRenderer.color = blockColorData.bottomColor;
             leftSpriteRenderer.color = blockColorData.leftColor;
             rightSpriteRenderer.color = blockColorData.rightColor;
+            
+            // The highlighted colors don't have a motif, so the block keeps its own
+            if (blockColorData.motifSprite != null)
+                semiGlowSpriteRenderer.sprite = blockColorData.motifSprite;
         }
 
         #region Highlight

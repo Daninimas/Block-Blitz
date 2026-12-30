@@ -15,63 +15,70 @@ MonoBehaviour:
   blocksColors:
   - colorName: Blue
     blockColorData:
-      mainColor: {r: 0, g: 0.8000001, b: 0.9568628, a: 1}
-      glowColor: {r: 0.5921569, g: 0.98823535, b: 0.98823535, a: 1}
-      semiGlowColor: {r: 0.2509804, g: 0.8980393, b: 0.9294118, a: 1}
-      topColor: {r: 0.039215688, g: 0.9450981, b: 1, a: 1}
-      bottomColor: {r: 0, g: 0.41176474, b: 0.67058825, a: 1}
-      leftColor: {r: 0, g: 0.5921569, b: 0.8470589, a: 1}
-      rightColor: {r: 0, g: 0.5921569, b: 0.8470589, a: 1}
+      mainColor: {r: 0.18431373, g: 0.65882355, b: 1, a: 1}
+      glowColor: {r: 0.8776471, g: 0.9488235, b: 1, a: 1}
+      semiGlowColor: {r: 0.52690196, g: 0.80211765, b: 1, a: 1}
+      topColor: {r: 0.5921569, g: 0.82941175, b: 1, a: 1}
+      bottomColor: {r: 0.13984314, g: 0.4084706, b: 0.6755294, a: 1}
+      leftColor: {r: 0.16737255, g: 0.563451, b: 0.8763922, a: 1}
+      rightColor: {r: 0.16737255, g: 0.563451, b: 0.8763922, a: 1}
+      motifSprite: {fileID: 21300000, guid: c9e19f52c4a0ee64caf452a39d98957d, type: 3}
   - colorName: Green
     blockColorData:
-      mainColor: {r: 0.34509805, g: 0.76470596, b: 0.3137255, a: 1}
-      glowColor: {r: 0.82745105, g: 0.98823535, b: 0.5019608, a: 1}
-      semiGlowColor: {r: 0.6745098, g: 0.90196085, b: 0.38431376, a: 1}
-      topColor: {r: 0.6, g: 0.8980393, b: 0.3803922, a: 1}
-      bottomColor: {r: 0.121568635, g: 0.4431373, b: 0.3137255, a: 1}
-      leftColor: {r: 0.20000002, g: 0.5882353, b: 0.29803923, a: 1}
-      rightColor: {r: 0.20000002, g: 0.5882353, b: 0.29803923, a: 1}
+      mainColor: {r: 0.20784314, g: 0.7882353, b: 0.47058824, a: 1}
+      glowColor: {r: 0.8811765, g: 0.9682353, b: 0.92058825, a: 1}
+      semiGlowColor: {r: 0.54054904, g: 0.87717646, b: 0.6929412, a: 1}
+      topColor: {r: 0.6039216, g: 0.89411765, b: 0.7352941, a: 1}
+      bottomColor: {r: 0.1534902, g: 0.48352942, b: 0.36847058, a: 1}
+      leftColor: {r: 0.18713726, g: 0.6721569, b: 0.43168628, a: 1}
+      rightColor: {r: 0.18713726, g: 0.6721569, b: 0.43168628, a: 1}
+      motifSprite: {fileID: 21300000, guid: d047997bc4315f04baaf23b6d32a1da9, type: 3}
   - colorName: Pink
     blockColorData:
-      mainColor: {r: 1, g: 0.495283, b: 0.756196, a: 1}
-      glowColor: {r: 1, g: 1, b: 1, a: 1}
-      semiGlowColor: {r: 0.9716981, g: 0.7746084, b: 0.86405843, a: 1}
-      topColor: {r: 0.9811321, g: 0.56924176, b: 0.70677155, a: 1}
-      bottomColor: {r: 0.57254905, g: 0.21568625, b: 0.39056578, a: 1}
-      leftColor: {r: 0.9882353, g: 0.25098044, b: 0.6404137, a: 1}
-      rightColor: {r: 0.9882353, g: 0.25098044, b: 0.63669074, a: 1}
+      mainColor: {r: 1, g: 0.43529412, b: 0.6901961, a: 1}
+      glowColor: {r: 1, g: 0.9152941, b: 0.9535294, a: 1}
+      semiGlowColor: {r: 1, g: 0.67247057, b: 0.82031375, a: 1}
+      topColor: {r: 1, g: 0.7176471, b: 0.845098, a: 1}
+      bottomColor: {r: 0.6129412, g: 0.27882352, b: 0.49584314, a: 1}
+      leftColor: {r: 0.852549, g: 0.3756863, b: 0.6161569, a: 1}
+      rightColor: {r: 0.852549, g: 0.3756863, b: 0.6161569, a: 1}
+      motifSprite: {fileID: 21300000, guid: c432d4929f0a2d947b3436d36a2ebafb, type: 3}
   - colorName: Purple
     blockColorData:
-      mainColor: {r: 0.49710602, g: 0.21568625, b: 0.57254905, a: 1}
-      glowColor: {r: 0.96810645, g: 0.827451, b: 0.9882353, a: 1}
-      semiGlowColor: {r: 0.5974382, g: 0.34509805, b: 0.67058825, a: 1}
-      topColor: {r: 0.7843138, g: 0.32941177, b: 0.7843138, a: 1}
-      bottomColor: {r: 0.4688315, g: 0.21568625, b: 0.57254905, a: 1}
-      leftColor: {r: 0.28337583, g: 0.13725494, b: 0.39607844, a: 1}
-      rightColor: {r: 0.31299138, g: 0.13725494, b: 0.39607844, a: 1}
+      mainColor: {r: 0.56078434, g: 0.38431373, b: 0.9411765, a: 1}
+      glowColor: {r: 0.9341177, g: 0.9076471, b: 0.9911765, a: 1}
+      semiGlowColor: {r: 0.74525493, g: 0.64290196, b: 0.96588236, a: 1}
+      topColor: {r: 0.78039217, g: 0.69215685, b: 0.9705882, a: 1}
+      bottomColor: {r: 0.3581961, g: 0.24925491, b: 0.6414118, a: 1}
+      leftColor: {r: 0.48360786, g: 0.33286276, b: 0.8269804, a: 1}
+      rightColor: {r: 0.48360786, g: 0.33286276, b: 0.8269804, a: 1}
+      motifSprite: {fileID: 21300000, guid: 321a4e9814e429c4692edb5c0043d6ed, type: 3}
   - colorName: Red
     blockColorData:
-      mainColor: {r: 0.8867924, g: 0.14497347, b: 0.12967247, a: 1}
-      glowColor: {r: 1, g: 0.8160377, b: 0.83436567, a: 1}
-      semiGlowColor: {r: 0.9150943, g: 0.55943155, b: 0.5481933, a: 1}
-      topColor: {r: 1, g: 0.39999998, b: 0.4290594, a: 1}
-      bottomColor: {r: 0.745283, g: 0.08085619, b: 0.11471257, a: 1}
-      leftColor: {r: 0.8773585, g: 0.120016046, b: 0.15330563, a: 1}
-      rightColor: {r: 0.9056604, g: 0.14951938, b: 0.18275617, a: 1}
+      mainColor: {r: 0.9490196, g: 0.28627452, b: 0.36078432, a: 1}
+      glowColor: {r: 0.99235296, g: 0.8929412, b: 0.90411764, a: 1}
+      semiGlowColor: {r: 0.9704314, g: 0.5860392, b: 0.6292549, a: 1}
+      topColor: {r: 0.97450984, g: 0.6431373, b: 0.68039215, a: 1}
+      bottomColor: {r: 0.5833726, g: 0.19239217, b: 0.30478433, a: 1}
+      leftColor: {r: 0.8097255, g: 0.25050983, b: 0.339451, a: 1}
+      rightColor: {r: 0.8097255, g: 0.25050983, b: 0.339451, a: 1}
+      motifSprite: {fileID: 21300000, guid: d5f9008a723847f48b3bb894a750ffc4, type: 3}
   - colorName: Orange
     blockColorData:
-      mainColor: {r: 1, g: 0.5761535, b: 0.1372549, a: 1}
-      glowColor: {r: 0.9764706, g: 0.87252885, b: 0.8117647, a: 1}
-      semiGlowColor: {r: 0.9882353, g: 0.73227787, b: 0.5686275, a: 1}
-      topColor: {r: 0.9528302, g: 0.6245959, b: 0.29214135, a: 1}
-      bottomColor: {r: 0.7924528, g: 0.35784316, b: 0.115877524, a: 1}
-      leftColor: {r: 0.9882353, g: 0.42734793, b: 0.086274475, a: 1}
-      rightColor: {r: 0.98823535, g: 0.42745098, b: 0.08627451, a: 1}
+      mainColor: {r: 1, g: 0.59607846, b: 0.21960784, a: 1}
+      glowColor: {r: 1, g: 0.93941176, b: 0.8829412, a: 1}
+      semiGlowColor: {r: 1, g: 0.7657255, b: 0.5473725, a: 1}
+      topColor: {r: 1, g: 0.7980392, b: 0.6098039, a: 1}
+      bottomColor: {r: 0.6129412, g: 0.37207845, b: 0.22290196, a: 1}
+      leftColor: {r: 0.852549, g: 0.5107451, b: 0.22086275, a: 1}
+      rightColor: {r: 0.852549, g: 0.5107451, b: 0.22086275, a: 1}
+      motifSprite: {fileID: 21300000, guid: a0d2cedf365a2be4b9e171582cac1ba4, type: 3}
   highlightedBlockColor:
-    mainColor: {r: 1, g: 0.9950495, b: 0, a: 1}
-    glowColor: {r: 1, g: 0.9909474, b: 0.8349056, a: 1}
-    semiGlowColor: {r: 0.8396226, g: 0.80978876, b: 0.48713955, a: 1}
-    topColor: {r: 1, g: 0.92719114, b: 0.4292453, a: 1}
-    bottomColor: {r: 0.5471698, g: 0.5077134, b: 0.16776434, a: 1}
-    leftColor: {r: 0.8113208, g: 0.71733266, b: 0.08802067, a: 1}
-    rightColor: {r: 0.7490196, g: 0.65882355, b: 0.05490196, a: 1}
+    mainColor: {r: 1, g: 0.8235294, b: 0.24705882, a: 1}
+    glowColor: {r: 1, g: 0.9735294, b: 0.88705885, a: 1}
+    semiGlowColor: {r: 1, g: 0.92941177, b: 0.6988236, a: 1}
+    topColor: {r: 1, g: 0.91176474, b: 0.62352943, a: 1}
+    bottomColor: {r: 0.6129412, g: 0.504, b: 0.23882353, a: 1}
+    leftColor: {r: 0.852549, g: 0.7018039, b: 0.24392156, a: 1}
+    rightColor: {r: 0.852549, g: 0.7018039, b: 0.24392156, a: 1}
+    motifSprite: {fileID: 0}

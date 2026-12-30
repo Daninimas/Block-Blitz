@@ -5,10 +5,11 @@ Objetivo actual: mejorar game feel y apartado visual **siguiendo la estructura e
 
 ## Base técnica
 
-- Unity 6.7 (6000.7.1f1), URP 2D, uGUI + TextMeshPro, DOTween, Input Manager antiguo. Vertical.
+- Unity 6.7 (6000.7.1f1), URP 2D, uGUI + TextMeshPro, DOTween, Input System nuevo (el antiguo está desactivado: no usar `UnityEngine.Input`). Vertical.
 - Sin asmdef propios (todo en `Assembly-CSharp`) y sin tests: los cambios se comprueban jugando en el editor.
 - **Dar a Play siempre desde `MainMenu`**: los managers persistentes solo existen en esa escena.
 - `SceneController.SceneName` se convierte a build index: el orden del enum debe coincidir con Build Settings.
+- La entrada llega por el `EventSystem` de cada escena, con `InputSystemUIInputModule` y sus acciones por defecto. Una escena nueva debe usar ese módulo, no `StandaloneInputModule`.
 
 ## Carpetas (`Assets/GameAssets/`)
 
@@ -58,12 +59,24 @@ Objetivo actual: mejorar game feel y apartado visual **siguiendo la estructura e
 - DOTween: guardar la referencia del tween, hacer `Kill()` antes de relanzarlo y usar `SetLink(gameObject)`.
 - Los valores ajustables nuevos van en el `ScriptableObject` Data del sistema.
 
+## Estilo visual: azulejo esmaltado
+
+Muestrario en `Docs/rediseno-visual.html`. Todo elemento nuevo debe seguirlo:
+
+- **Sprites propios** en `Sprites/` (`Block`, `Board`, `Background`, `UI`). `Tetris_Asset_Pack` ya solo aporta el sonido.
+- Los sprites de `Block/` y `cell_socket` son grises y se tiñen. Van a 128 px y 400 PPU: con otro tamaño dejan de encajar con `blockSize`.
+- Cada color tiene su motivo en `BlockColorsDirectory.asset` (`motifSprite`), que `Block` pone en la capa `block_semi_glow`. El color resaltado lo deja vacío para conservar el de la pieza.
+- Las capas del bloque se solapan: su `sortingOrder` en `Block.prefab` (0 a 5) importa.
+- **Colores:** fondo `#1B1F4B` → `#0F1130`, panel `#2A3069`, texto `#FFF4DC`, texto secundario `#A9B0E6`, acción principal `#35C978`, secundaria `#4B56B8`. El dorado `#FFD23F` se reserva para récords, líneas resaltadas y el logo.
+- **Fuente:** `Fonts/LilitaOne/`, con atlas estático (ASCII + Latin-1). Materiales: base, `Outline` (botones y píldoras) y `Title` (títulos).
+- `NewRecordLabelImage` de game over está a mitad de tamaño porque su clip `Idle` la escala x2.
+
 ## Dónde encaja cada mejora
 
 | Mejora | Sitio |
 |---|---|
 | Animación de bloque | `Block.cs` + `BoardData.blockAnimationData` |
-| Colores | `BlockColorsDirectory.asset` |
+| Colores y motivos | `BlockColorsDirectory.asset` |
 | Efectos de celda, chispas de línea resaltada | `BoardCellView.cs` + `BoardCell.prefab` |
 | Resto de partículas | `ParticleEffects/`: cantidades en `ParticleEffectsData.asset`; aspecto y movimiento en `ParticleEffects.prefab` |
 | Ritmo y orden de la limpieza | `Board.ScoreFullRowsAndColumns` + `BoardData` |
