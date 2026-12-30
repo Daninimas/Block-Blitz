@@ -11,11 +11,15 @@ namespace GameAssets.Scripts.ActionPhase
     {
         private readonly DeskModel _deskModel;
         private readonly DeskView _deskView;
-        public Vector2 PolyominoHoverExtraDistance => _deskModel.data.polyominoHoverExtraDistance;
         
         private readonly List<Polyomino> _usablePolyominoes = new List<Polyomino>();
+        
+        private Polyomino _draggedPolyomino;
+        private bool _interactable = true;
 
         public event Action OnUnableToPlaceMorePolyominoes;
+        public event Action<Polyomino> OnDragStarted;
+        public event Action<Polyomino> OnDragEnded;
 
 
         #region Event subscription
@@ -80,8 +84,8 @@ namespace GameAssets.Scripts.ActionPhase
 
             for (int i = 0; i < usablePolyominoes.Length; i++)
             {
-                var newPolyomino = _deskView.InstantiatePolyominoInUsablePosition(usablePolyominoes[i], i);
-                newPolyomino.SetHoverExtraDistance(PolyominoHoverExtraDistance);
+                var newPolyomino = _deskView.InstantiatePolyominoInUsablePosition(usablePolyominoes[i], i, 
+                    _deskModel.data);
                 
                 _usablePolyominoes.Add(newPolyomino);
             }
@@ -133,6 +137,33 @@ namespace GameAssets.Scripts.ActionPhase
         
         
 
+        #region Drag management
+
+        /// <summary>
+        /// Only one polyomino can be dragged at the same time, because the board only manages one group of hovered cells
+        /// </summary>
+        /// <returns>If the polyomino can start the drag</returns>
+        public bool TryStartDrag(Polyomino polyomino)
+        {
+            if (!_interactable || _draggedPolyomino != null)
+                return false;
+
+            _draggedPolyomino = polyomino;
+            OnDragStarted?.Invoke(polyomino);
+            return true;
+        }
+
+        public void EndDrag(Polyomino polyomino)
+        {
+            if (_draggedPolyomino != polyomino)
+                return;
+            
+            _draggedPolyomino = null;
+            OnDragEnded?.Invoke(polyomino);
+        }
+
+        #endregion
+
         #region Placed polyomino  management
 
         private void OnPolyominoPlaced(Polyomino polyomino)
@@ -162,6 +193,7 @@ namespace GameAssets.Scripts.ActionPhase
             if (!canPlaceAnyPolyomino)
             {
                 // Game over
+                _interactable = false;
                 OnUnableToPlaceMorePolyominoes?.Invoke();
             }
         }

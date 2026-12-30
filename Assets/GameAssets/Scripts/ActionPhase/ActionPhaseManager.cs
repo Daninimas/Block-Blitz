@@ -40,6 +40,18 @@ namespace GameAssets.Scripts.ActionPhase
         [SerializeField] ScoreData scoreData;
         public ScoreController scoreController;
         
+        [Space(10)]
+        [Header("Camera effects configuration")]
+        [SerializeField] CameraEffectsView cameraEffectsView;
+        [SerializeField] CameraEffectsData cameraEffectsData;
+        public CameraEffects cameraEffects;
+        
+        [Space(10)]
+        [Header("Particle effects configuration")]
+        [SerializeField] ParticleEffectsView particleEffectsView;
+        [SerializeField] ParticleEffectsData particleEffectsData;
+        public ParticleEffects particleEffects;
+        
         private HUDScreen _hudScreen;
         
         [FormerlySerializedAs("cellSize")]
@@ -83,6 +95,9 @@ namespace GameAssets.Scripts.ActionPhase
             desk = new Desk.Builder()
                 .Build(deskView, deskData);
             
+            cameraEffects = new CameraEffects.Builder()
+                .Build(cameraEffectsView, cameraEffectsData);
+            
             
             // ------- UI Elements -------
             
@@ -90,6 +105,10 @@ namespace GameAssets.Scripts.ActionPhase
             
             scoreController = new ScoreController.Builder()
                 .Build(_hudScreen.scoreView, scoreData);
+            
+            // ------- Effects that depend on the previous systems -------
+            particleEffects = new ParticleEffects.Builder()
+                .Build(particleEffectsView, particleEffectsData);
             
             // ------- Finish initialization -------
             SubscribeEvents();
@@ -104,9 +123,11 @@ namespace GameAssets.Scripts.ActionPhase
         {
             UnsubscribeEvents();
             
+            particleEffects.Destroy();
             board.Destroy();
             desk.Destroy();
             scoreController.Destroy();
+            cameraEffects.Destroy();
         }
 
 
@@ -117,7 +138,8 @@ namespace GameAssets.Scripts.ActionPhase
             var screenData = new GameOverScreen.GameOverScreenData
             {
                 finalScore = scoreController.GetCurrentScore(),
-                lastHiScore = scoreController.GetLastHiScore()
+                lastHiScore = scoreController.GetLastHiScore(),
+                isNewRecord = scoreController.IsNewRecord()
             };
             
             ScreenManager.Instance.Show<GameOverScreen>(screenData);

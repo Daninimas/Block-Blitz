@@ -14,6 +14,8 @@ namespace GameAssets.Scripts.ActionPhase
     {
         [FormerlySerializedAs("cellsContainer")] [SerializeField] Transform blockContainer;
         public Transform BlockContainerTransform => blockContainer;
+        [Tooltip("Parent of the blocks. Only for visual animations, the drag and the board use the blockContainer")]
+        [SerializeField] Transform visualContainer;
         
         [SerializeField] BoxCollider2D boxCollider;
         [SerializeField] SortingGroup sortingGroup;
@@ -31,7 +33,7 @@ namespace GameAssets.Scripts.ActionPhase
         
         public Block.BlockColorData blocksColorData { private set; get; }
         
-        private Vector2 _hoverExtraDistance;
+        private DeskData _deskData;
         
         private Camera _mainCam;
         
@@ -40,6 +42,7 @@ namespace GameAssets.Scripts.ActionPhase
         private bool _canBeDropped;
         private Tween _scaleTween;
         private Tween _returnTween;
+        private Tween _visualRotationTween;
         
         public static event Action<Polyomino> OnPolyominoSuccessfullyPlaced;
 
@@ -47,10 +50,12 @@ namespace GameAssets.Scripts.ActionPhase
         {
             _scaleTween?.Kill();
             _returnTween?.Kill();
+            _visualRotationTween?.Kill();
         }
 
-        public void SetUp(int[,] blocksShape, Block.BlockColorData blockColorData)
+        public void SetUp(int[,] blocksShape, Block.BlockColorData blockColorData, DeskData deskData)
         {
+            _deskData = deskData;
             this.blocksShape = blocksShape;
             this.blocksColorData = blockColorData;
             _initialLayerOrder = sortingGroup.sortingOrder;
@@ -97,7 +102,7 @@ namespace GameAssets.Scripts.ActionPhase
                     if(blocksShape[r, c] == 0)
                         continue;
                     
-                    var newBlock = apManager.blockFactory.CreateBlock(blockContainer, blockColorData, 
+                    var newBlock = apManager.blockFactory.CreateBlock(visualContainer, blockColorData, 
                         apManager.blockColorsDirectory.GetHighlightedBlockColor());
                     
                     var blockTransform = newBlock.GetComponent<Transform>();
@@ -111,11 +116,6 @@ namespace GameAssets.Scripts.ActionPhase
             }
         }
 
-        public void SetHoverExtraDistance(Vector2 hoverExtraDistance)
-        {
-            _hoverExtraDistance = hoverExtraDistance;
-        }
-        
         public Vector3 GetTopLeftBlockPosition()
         {
             var blockSize = ActionPhaseManager.Instance.BlockSize;
@@ -133,6 +133,13 @@ namespace GameAssets.Scripts.ActionPhase
     
         public void OnBeginDrag(PointerEventData eventData)
         {
+            if (!ActionPhaseManager.Instance.desk.TryStartDrag(this))
+            {
+                // Cancel the drag of this pointer, so it doesn't receive the OnDrag and OnEndDrag events
+                eventData.pointerDrag = null;
+                return;
+            }
+            
             _isOnDrag = true;
             _canBeDropped = false;
             _returnTween?.Kill();
@@ -150,6 +157,7 @@ namespace GameAssets.Scripts.ActionPhase
                 return;
             
             SetInPointerPosition(eventData);
+            DoDragTiltAnimation(eventData);
 
             _canBeDropped = CheckIfCanBeDropped();
         }
@@ -159,7 +167,7 @@ namespace GameAssets.Scripts.ActionPhase
             Vector3 worldPos = _mainCam.ScreenToWorldPoint(eventData.position);
             worldPos.z = 0;
 
-            blockContainer.position = worldPos + (Vector3)_hoverExtraDistance;
+            blockContainer.position = worldPos + (Vector3)_deskData.polyominoHoverExtraDistance;
         }
 
         private bool CheckIfCanBeDropped()
@@ -175,14 +183,16 @@ namespace GameAssets.Scripts.ActionPhase
                 return;
             
             _isOnDrag = false;
+            ActionPhaseManager.Instance.desk.EndDrag(this);
             ResetSortingGroupOrder();
             
             if (!_canBeDropped)
             {
                 _returnTween?.Kill();
-                _returnTween = blockContainer.DOLocalMove(Vector3.zero, 0.2f)
+                _returnTween = blockContainer.DOLocalMove(Vector3.zero, _deskData.returnDuration)
                     .SetEase(Ease.OutBack)
                     .SetLink(gameObject);
+                DoReturnShakeAnimation();
                 ActionPhaseManager.Instance.board.ClearHoveredCells();
                 
                 AudioManager.Instance.PlaySound("ReturnPolyomino");
@@ -218,10 +228,43 @@ namespace GameAssets.Scripts.ActionPhase
         private void ChangeScale(Vector2 scale)
         {
             _scaleTween?.Kill();
-            _scaleTween = blockContainer.DOScale(scale, 0.16f)
+            _scaleTween = blockContainer.DOScale(scale, _deskData.scaleDuration)
                 .SetEase(Ease.OutBack)
                 .SetLink(gameObject);
         }
+
+        #region Visual animations
+
+        // Leans the blocks against the movement and recovers when the pointer stops
+        private void DoDragTiltAnimation(PointerEventData eventData)
+        {
+            if (Time.unscaledDeltaTime <= 0f)
+                return;
+            
+            float worldUnitsPerPixel = _mainCam.orthographicSize * 2f / _mainCam.pixelHeight;
+            float horizontalSpeed = eventData.delta.x * worldUnitsPerPixel / Time.unscaledDeltaTime;
+            float tiltAngle = Mathf.Clamp(-horizontalSpeed * _deskData.dragTiltFactor, 
+                -_deskData.dragTiltMaxAngle, _deskData.dragTiltMaxAngle);
+            
+            _visualRotationTween?.Kill();
+            _visualRotationTween = DOTween.Sequence()
+                .SetLink(gameObject)
+                .Append(visualContainer.DOLocalRotate(new Vector3(0f, 0f, tiltAngle), _deskData.dragTiltDuration)
+                    .SetEase(Ease.OutQuad))
+                .Append(visualContainer.DOLocalRotate(Vector3.zero, _deskData.dragTiltRecoverDuration)
+                    .SetEase(Ease.OutBack));
+        }
+
+        private void DoReturnShakeAnimation()
+        {
+            _visualRotationTween?.Kill();
+            visualContainer.localRotation = Quaternion.identity;
+            _visualRotationTween = visualContainer.DOPunchRotation(new Vector3(0f, 0f, _deskData.returnShakeAngle), 
+                    _deskData.returnShakeDuration, 8)
+                .SetLink(gameObject);
+        }
+
+        #endregion
 
         public uint GetBlocksCount()
         {

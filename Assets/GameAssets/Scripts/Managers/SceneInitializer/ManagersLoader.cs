@@ -44,7 +44,7 @@ namespace GameAssets.Scripts.Managers.SceneInitializer
         
         private void OnDisable()
         {
-            SceneController.SceneController.Instance.OnSceneLoaded += ClearNullComponents;
+            SceneController.SceneController.Instance.OnSceneLoaded -= ClearNullComponents;
         }
         #endregion
         
@@ -188,7 +188,7 @@ namespace GameAssets.Scripts.Managers.SceneInitializer
                 availableManagers[i].UnloadData();
             }
 
-            if (availableManagers.Count(x => x.initialized) == availableManagers.Length)
+            if (availableManagers.All(x => !x.initialized))
                 sceneManagers.OnUnloaded?.Invoke();
         }
 

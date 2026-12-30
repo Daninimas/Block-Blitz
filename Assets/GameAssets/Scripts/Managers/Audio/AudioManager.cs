@@ -28,7 +28,7 @@ namespace GameAssets.Scripts.Managers.Audio
 
         public void UnloadData()
         {
-            throw new System.NotImplementedException();
+            StopMusic();
         }
         
         #endregion

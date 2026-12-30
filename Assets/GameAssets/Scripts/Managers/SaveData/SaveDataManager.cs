@@ -50,6 +50,7 @@ namespace GameAssets.Scripts.Managers.SaveData
             _saveData = modifiedSaveData;
             
             PlayerPrefs.SetInt("HiScore", modifiedSaveData.hiScore);
+            PlayerPrefs.Save();
         }
     }
 }

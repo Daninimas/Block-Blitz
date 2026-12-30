@@ -6,7 +6,8 @@ namespace GameAssets.Scripts.ActionPhase
     {
         [SerializeField] private BoardCellView boardCellPrefab;
 
-        public BoardCell[,] CreateBoardCells(Vector2Int gridSize, Transform cellsParent)
+        public BoardCell[,] CreateBoardCells(Vector2Int gridSize, Transform cellsParent, 
+            Block.BlockAnimationData blockAnimationData)
         {
             int maxRows = gridSize.y;
             int maxCols = gridSize.x;
@@ -20,7 +21,7 @@ namespace GameAssets.Scripts.ActionPhase
                     BoardCellView newBoardCellView = Instantiate(boardCellPrefab, cellsParent);
                     
                     BoardCell newBoardCell = new BoardCell.Builder()
-                        .Build(newBoardCellView);  
+                        .Build(newBoardCellView, blockAnimationData);  
                     
                     newGrid[r, c] = newBoardCell;
                     

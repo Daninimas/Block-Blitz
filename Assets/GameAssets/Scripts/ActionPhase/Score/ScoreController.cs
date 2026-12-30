@@ -24,13 +24,11 @@ namespace GameAssets.Scripts.ActionPhase.Score
             UnsubscribeEvents();
             
             ActionPhaseManager.Instance.board.OnPolyominoPlacedAndScored += UpdateCurrentScoreAfterPolyominoPlacedInBoard;
-            ActionPhaseManager.Instance.OnGameOver += SaveNewHiScore;
         }
 
         private void UnsubscribeEvents()
         {
             ActionPhaseManager.Instance.board.OnPolyominoPlacedAndScored -= UpdateCurrentScoreAfterPolyominoPlacedInBoard;
-            ActionPhaseManager.Instance.OnGameOver -= SaveNewHiScore;
         }
 
         #endregion
@@ -114,11 +112,13 @@ namespace GameAssets.Scripts.ActionPhase.Score
 
         private void CheckIfNewRecordIsReached()
         {
-            if (_scoreModel.CurrentScore <= _scoreModel.LastHiScore) 
+            if (!IsNewRecord()) 
                 return;
             _scoreView.ShowNewRecordLabel();
             _scoreView.SetHiScoreText(_scoreModel.CurrentScore);
-                
+            
+            // Save it now, so the record is not lost if the player exits before the game over
+            SaveNewHiScore();
                 
             // If it is not the first playthrough, and the event has not been triggered yet
             if (_scoreModel.LastHiScore <= 0 || _newRecordReached) 
@@ -141,11 +141,13 @@ namespace GameAssets.Scripts.ActionPhase.Score
             return _scoreModel.CurrentScore > _scoreModel.LastHiScore ? _scoreModel.CurrentScore : _scoreModel.LastHiScore;
         }
 
+        public bool IsNewRecord()
+        {
+            return _scoreModel.CurrentScore > _scoreModel.LastHiScore;
+        }
+
         private void SaveNewHiScore()
         {
-            if (_scoreModel.CurrentScore <= _scoreModel.LastHiScore) 
-                return;
-            
             var saveData = SaveDataManager.Instance.GetSaveData();
             saveData.hiScore = _scoreModel.CurrentScore;
             SaveDataManager.Instance.SaveData(saveData);

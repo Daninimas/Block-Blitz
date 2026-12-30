@@ -15,6 +15,17 @@ MonoBehaviour:
   gridSize: {x: 8, y: 8}
   useCellsAnimationStartDelay: 0.1
   useCellsAnimationInterDelay: 0.05
+  clearCellsAnimationExtraDelay: 0.22
+  blockAnimationData:
+    placeSnapDuration: 0.08
+    placePunchStrength: 0.14
+    placePunchDuration: 0.22
+    showScaleDuration: 0.22
+    showFadeDuration: 0.18
+    hidePopScale: 1.08
+    hidePopDuration: 0.08
+    hideFadeDuration: 0.14
+    hideShrinkDuration: 0.14
   gameOverAnimationStartDelay: 1.5
   maxColumnFillVelocity: 0.1
   minColumnFillVelocity: 0.05

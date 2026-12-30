@@ -7,13 +7,13 @@ namespace GameAssets.Scripts.ActionPhase
         [SerializeField] private Polyomino polyominoPrefab;
 
 
-        public Polyomino CreatePolyomino(int[,] polyominoShape, Transform parent)
+        public Polyomino CreatePolyomino(int[,] polyominoShape, Transform parent, DeskData deskData)
         {
             var cellsColorData = ActionPhaseManager.Instance.blockColorsDirectory.GetRandomBlockColor();
             
             var newPolyomino = Instantiate(polyominoPrefab, parent);
             
-            newPolyomino.SetUp(polyominoShape, cellsColorData);
+            newPolyomino.SetUp(polyominoShape, cellsColorData, deskData);
                 
             return newPolyomino;
         }

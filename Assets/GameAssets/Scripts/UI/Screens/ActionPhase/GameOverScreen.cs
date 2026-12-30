@@ -14,6 +14,7 @@ namespace GameAssets.Scripts.UI.Screens
         {
             public int finalScore;
             public int lastHiScore;
+            public bool isNewRecord;
         }
         
         [SerializeField] private TMPro.TextMeshProUGUI scoreValueText;
@@ -36,7 +37,7 @@ namespace GameAssets.Scripts.UI.Screens
             scoreValueText.text = screenData.finalScore.ToString();
             hiScoreValueText.text = screenData.lastHiScore.ToString();
             
-            ActivateNewRecordElements(screenData.finalScore >= screenData.lastHiScore);
+            ActivateNewRecordElements(screenData.isNewRecord);
         }
 
         private void ActivateNewRecordElements(bool isNewRecord)

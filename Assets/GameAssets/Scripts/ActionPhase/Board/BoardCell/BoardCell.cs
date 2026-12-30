@@ -1,5 +1,6 @@
 
 using GameAssets.Scripts.Tools.Interfaces;
+using UnityEngine;
 
 namespace GameAssets.Scripts.ActionPhase
 {
@@ -15,22 +16,28 @@ namespace GameAssets.Scripts.ActionPhase
         private BoardCellView _view;
         public CellState currentState { private set; get; }
         
+        /// <summary>
+        /// Original colors of the last block that used the cell
+        /// </summary>
+        public Block.BlockColorData blocksColorData { private set; get; }
+        public Vector3 WorldPosition => _view.transform.position;
+        
 
         #region Construction
         
-        private BoardCell(BoardCellView view)
+        private BoardCell(BoardCellView view, Block.BlockAnimationData blockAnimationData)
         {
             _view = view;
-            _view.SetUp();
+            _view.SetUp(blockAnimationData);
             
             SetFree();
         }
 
         public class Builder
         {
-            public BoardCell Build(BoardCellView view)
+            public BoardCell Build(BoardCellView view, Block.BlockAnimationData blockAnimationData)
             {
-                return new BoardCell(view);
+                return new BoardCell(view, blockAnimationData);
             }
         }
         
@@ -64,11 +71,24 @@ namespace GameAssets.Scripts.ActionPhase
         public void SetUsed(Block.BlockColorData blocksColorData, float delay = 0f)
         {
             currentState = CellState.Used;
+            this.blocksColorData = blocksColorData;
             
             if(delay == 0f)
                 _view.SetUsedVisualsInstant(blocksColorData);
             else
                 _view.SetUsedVisualsWithDelay(blocksColorData, delay);
+        }
+
+        /// <summary>
+        /// Uses the cell with a block that comes from a dropped polyomino
+        /// </summary>
+        /// <param name="worldOffset">Distance from the cell to the position where the block was dropped</param>
+        public void SetUsedByPlacedBlock(Block.BlockColorData blocksColorData, Vector3 worldOffset, float punchDelay)
+        {
+            currentState = CellState.Used;
+            this.blocksColorData = blocksColorData;
+            
+            _view.SetPlacedBlockVisuals(blocksColorData, worldOffset, punchDelay);
         }
 
         public void SetHovered()

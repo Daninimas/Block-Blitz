@@ -19,11 +19,19 @@ namespace GameAssets.Scripts.ActionPhase
         [SerializeField] private SpriteRenderer highlightedAuraSpriteRenderer;
         [SerializeField] private ParticleSystem highlightedParticleSystem;
         [SerializeField] private SortingGroup sortingGroup;
+        [Header("Placing")]
+        [SerializeField] private SortingGroup blockSortingGroup;
+        [Tooltip("Order over the board while the block moves to its cell, so the other cells don't cover it")]
+        [SerializeField] private int placingSortingOrder = 11;
         
-        public void SetUp()
+        private int _blockInitialSortingOrder;
+        
+        public void SetUp(Block.BlockAnimationData blockAnimationData)
         {
             usedBlock.SetUp(null, 
-                ActionPhaseManager.Instance.blockColorsDirectory.GetHighlightedBlockColor());
+                ActionPhaseManager.Instance.blockColorsDirectory.GetHighlightedBlockColor(), blockAnimationData);
+            
+            _blockInitialSortingOrder = blockSortingGroup.sortingOrder;
             
             HideHighlightedElements();
             SetEmptyVisuals();
@@ -35,17 +43,23 @@ namespace GameAssets.Scripts.ActionPhase
         
         public void SetEmptyVisuals()
         {
-            usedBlock.CancelAnimation();
-
             HideHighlightedElements();
-            usedBlock.gameObject.SetActive(false);
             cellSpriteRenderer.color = emptyColor;
+            
+            // The cell can be hovered while its scored block is still disappearing, so let it finish
+            if (usedBlock.IsHiding)
+                return;
+            
+            usedBlock.CancelAnimation();
+            usedBlock.gameObject.SetActive(false);
         }
 
         public void DoHideAnimation(float delay = 0f)
         {
             HideHighlightedElements();
             
+            // The blocks that have just been placed keep the same color as the rest of the scored line
+            usedBlock.Highlight();
             usedBlock.DoHideAnimation(delay);
             cellSpriteRenderer.color = emptyColor;
         }
@@ -56,28 +70,37 @@ namespace GameAssets.Scripts.ActionPhase
         
         public void SetHighlightedVisuals()
         {
-            highlightedParticleSystem.gameObject.SetActive(true);
+            SetHighlightedParticlesEmission(true);
             
             highlightedAuraSpriteRenderer.gameObject.SetActive(true);
             
             sortingGroup.sortingOrder = initialSortingOrder + 1;
             
-            usedBlock.Highlight();
+            if (!usedBlock.IsHiding)
+                usedBlock.Highlight();
         }
         
         public void SetUnhighlightedVisuals()
         {
             HideHighlightedElements();
             
-            sortingGroup.sortingOrder = initialSortingOrder;
-            
             usedBlock.Unhighlight();
         }
         
         private void HideHighlightedElements()
         {
-            highlightedParticleSystem.gameObject.SetActive(false);
+            SetHighlightedParticlesEmission(false);
             highlightedAuraSpriteRenderer.gameObject.SetActive(false);
+            
+            sortingGroup.sortingOrder = initialSortingOrder;
+        }
+
+        // Only the emission changes, so the particles that are alive finish their animation. The hovered cells are 
+        // unhighlighted and highlighted again in each drag event, and this way the particle system is not restarted
+        private void SetHighlightedParticlesEmission(bool isEmitting)
+        {
+            var emission = highlightedParticleSystem.emission;
+            emission.enabled = isEmitting;
         }
 
         #endregion
@@ -101,6 +124,29 @@ namespace GameAssets.Scripts.ActionPhase
             usedBlock.gameObject.SetActive(true);
             usedBlock.SetBlockColors(blocksColorData);
             usedBlock.DoShowAnimation(delay);
+        }
+        
+        public void SetPlacedBlockVisuals(Block.BlockColorData blocksColorData, Vector3 worldOffset, float punchDelay)
+        {
+            HideHighlightedElements();
+            cellSpriteRenderer.color = emptyColor;
+            
+            usedBlock.gameObject.SetActive(true);
+            usedBlock.SetBlockColors(blocksColorData);
+            usedBlock.DoPlaceAnimation(worldOffset, punchDelay, ResetBlockSorting);
+            
+            blockSortingGroup.sortAtRoot = true;
+            blockSortingGroup.sortingOrder = placingSortingOrder;
+        }
+
+        private void ResetBlockSorting()
+        {
+            // The animation can be killed because the scene is being unloaded
+            if (blockSortingGroup == null)
+                return;
+            
+            blockSortingGroup.sortAtRoot = false;
+            blockSortingGroup.sortingOrder = _blockInitialSortingOrder;
         }
 
         #endregion

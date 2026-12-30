@@ -36,6 +36,15 @@ namespace GameAssets.Scripts.ActionPhase
             return true;
         }
         
+        public Vector3 GetCellWorldPosition(Vector2Int gridPos)
+        {
+            var cellSize = ActionPhaseManager.Instance.BlockSize;
+            
+            return new Vector3(_dimensions.xMin + (gridPos.x + 0.5f) * cellSize.x, 
+                _dimensions.yMin - (gridPos.y + 0.5f) * cellSize.y, 
+                cellsParent.position.z);
+        }
+        
         public Vector2 GetRelativePosToTopLeftCorner(Vector3 worldPos)
         {
             Vector2 relativePos = new ()

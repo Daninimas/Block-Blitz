@@ -18,12 +18,15 @@ namespace GameAssets.Scripts.ActionPhase
         
         private readonly List<BoardCell> _hoveredCells = new ();
         
+        private Vector2Int _lastHoveredGridPos; // Cell of the top left corner of the hovered polyomino
+        
         private readonly List<int> _highlightedFullRows = new ();
         private readonly List<int> _highlightedFullColumns = new ();
         
         private bool _interactable;
         
         public Vector2Int GridSize => new Vector2Int(_grid.GetLength(1), _grid.GetLength(0));
+        public Vector3 CenterPosition => _boardView.GetCellsParent().position;
         
         /// <summary>
         /// Polyomino -> the placed polyomino
@@ -31,6 +34,27 @@ namespace GameAssets.Scripts.ActionPhase
         /// List<int> -> list of scored columns
         /// </summary>
         public event Action<Polyomino, List<int>, List<int>> OnPolyominoPlacedAndScored;
+        
+        /// <summary>
+        /// int -> number of cleared lines (rows + columns)
+        /// float -> delay until the first block starts to disappear
+        /// </summary>
+        public event Action<int, float> OnLinesCleared;
+        
+        /// <summary>
+        /// Vector3 -> world position of the cell
+        /// BlockColorData -> colors of the block
+        /// float -> delay until the block reaches its cell
+        /// </summary>
+        public event Action<Vector3, Block.BlockColorData, float> OnBlockPlaced;
+        
+        /// <summary>
+        /// Vector3 -> world position of the cell
+        /// BlockColorData -> original colors of the block, not the highlighted ones
+        /// int -> number of cleared lines (rows + columns)
+        /// float -> delay until the block starts to shrink
+        /// </summary>
+        public event Action<Vector3, Block.BlockColorData, int, float> OnBlockCleared;
         
         
         #region Event subscription
@@ -57,7 +81,7 @@ namespace GameAssets.Scripts.ActionPhase
             _boardModel = boardModel;
             
             _grid = ActionPhaseManager.Instance.boardCellsFactory.CreateBoardCells(_boardModel.boardData.gridSize, 
-                _boardView.GetCellsParent());
+                _boardView.GetCellsParent(), _boardModel.boardData.blockAnimationData);
             
             _boardView.InitializeData(_boardModel.boardData.gridSize);
 
@@ -110,8 +134,8 @@ namespace GameAssets.Scripts.ActionPhase
             var localRelativePos = _boardView.GetRelativePosToTopLeftCorner(polyominoTopLeftCorner);
             Vector2Int gridPos = new ()
             {
-                x = (int)Tools.Tools.NormalizeValues(0f, _grid.GetLength(1), 0f, 1f, localRelativePos.x),
-                y = (int)Tools.Tools.NormalizeValues(0f, _grid.GetLength(0), 0f, 1f, localRelativePos.y)
+                x = Mathf.FloorToInt(Tools.Tools.NormalizeValues(0f, _grid.GetLength(1), 0f, 1f, localRelativePos.x)),
+                y = Mathf.FloorToInt(Tools.Tools.NormalizeValues(0f, _grid.GetLength(0), 0f, 1f, localRelativePos.y))
             };
 
             (bool, List<Vector2Int>) canPlacePolyominoInPos = CanPlacePolyominoInPos(polyomino.blocksShape, gridPos);
@@ -122,6 +146,7 @@ namespace GameAssets.Scripts.ActionPhase
                 return false;
             }
             
+            _lastHoveredGridPos = gridPos;
             SetHoveredCells(canPlacePolyominoInPos.Item2);
                 
             HighlightFullRows();
@@ -170,12 +195,12 @@ namespace GameAssets.Scripts.ActionPhase
 
         private bool IsValidCell(Vector2Int gridPos)
         {
-            int gridPosCol = gridPos.y;
-            int gridPosRow = gridPos.x;
+            int gridPosCol = gridPos.x;
+            int gridPosRow = gridPos.y;
             
             if(gridPosCol < 0 || gridPosCol >= _grid.GetLength(1) 
                              || gridPosRow < 0 || gridPosRow >= _grid.GetLength(0)
-                             || _grid[gridPosCol, gridPosRow].currentState == CellState.Used)
+                             || _grid[gridPosRow, gridPosCol].currentState == CellState.Used)
                 return false;
             
             return true;
@@ -210,7 +235,7 @@ namespace GameAssets.Scripts.ActionPhase
 
         private void ConfirmHoveredCellsAsPlacedPolyomino(Polyomino polyomino)
         {
-            float placementAnimationDuration = SetHoveredCellsAsUsedWithAnimation(polyomino.blocksColorData);
+            float placementAnimationDuration = SetHoveredCellsAsUsedWithAnimation(polyomino);
             _hoveredCells.Clear();
             
             ScoreFullRowsAndColumns(placementAnimationDuration);
@@ -221,18 +246,23 @@ namespace GameAssets.Scripts.ActionPhase
             _highlightedFullColumns.Clear();
         }
 
-        private float SetHoveredCellsAsUsedWithAnimation(Block.BlockColorData blocksColorData)
+        private float SetHoveredCellsAsUsedWithAnimation(Polyomino polyomino)
         {
+            Vector3 droppedOffset = polyomino.GetTopLeftBlockPosition() - _boardView.GetCellWorldPosition(_lastHoveredGridPos);
+            droppedOffset.z = 0f;
             float currentDelay = _boardModel.boardData.useCellsAnimationStartDelay;
             
             foreach (var hoveredCell in _hoveredCells)
             {
-                hoveredCell.SetUsed(blocksColorData, currentDelay);
+                hoveredCell.SetUsedByPlacedBlock(polyomino.blocksColorData, droppedOffset, currentDelay);
+                OnBlockPlaced?.Invoke(hoveredCell.WorldPosition, hoveredCell.blocksColorData, 
+                    _boardModel.boardData.blockAnimationData.placeSnapDuration);
                 
                 currentDelay += _boardModel.boardData.useCellsAnimationInterDelay;
             }
 
-            return Mathf.Max(0f, currentDelay - _boardModel.boardData.useCellsAnimationInterDelay) + 0.22f;
+            return Mathf.Max(0f, currentDelay - _boardModel.boardData.useCellsAnimationInterDelay) 
+                   + _boardModel.boardData.clearCellsAnimationExtraDelay;
         }
 
         private void ScoreFullRowsAndColumns(float placementAnimationDuration)
@@ -265,14 +295,19 @@ namespace GameAssets.Scripts.ActionPhase
             if(_highlightedFullColumns.Count == 0 && _highlightedFullRows.Count == 0)
                 return;
 
+            int clearedLines = _highlightedFullRows.Count + _highlightedFullColumns.Count;
             float clearDelay = placementAnimationDuration;
             foreach (var cell in cellsToClear)
             {
                 cell.ClearUsedBlock(clearDelay);
+                OnBlockCleared?.Invoke(cell.WorldPosition, cell.blocksColorData, clearedLines, 
+                    clearDelay + _boardModel.boardData.blockAnimationData.hidePopDuration);
                 clearDelay += _boardModel.boardData.useCellsAnimationInterDelay;
             }
             
             AudioManager.Instance.PlaySound("ScoreLine");
+            
+            OnLinesCleared?.Invoke(clearedLines, placementAnimationDuration);
         }
 
         #endregion
@@ -460,6 +495,8 @@ namespace GameAssets.Scripts.ActionPhase
 
         private void PlayGameOverAnimation()
         {
+            _interactable = false;
+            
             float[] fillColumnsAnimationDelays = SetFillColumnsAnimationVelocities();
             var blockColorsDirectory = ActionPhaseManager.Instance.blockColorsDirectory;
             float startDelay = _boardModel.boardData.gameOverAnimationStartDelay;

@@ -14,3 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   polyominoHoverExtraDistance: {x: 0, y: 1.6}
   maxRetriesToFindUsablePolyominoesShapes: 10
+  scaleDuration: 0.16
+  returnDuration: 0.2
+  returnShakeAngle: 10
+  returnShakeDuration: 0.3
+  dragTiltFactor: 0.8
+  dragTiltMaxAngle: 8
+  dragTiltDuration: 0.1
+  dragTiltRecoverDuration: 0.25

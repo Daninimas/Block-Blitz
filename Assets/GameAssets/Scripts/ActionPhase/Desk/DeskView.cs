@@ -10,7 +10,7 @@ namespace GameAssets.Scripts.ActionPhase
         public int UsablePolyominoesPositions => usablePolyominoesPositions.Length;
 
 
-        public Polyomino InstantiatePolyominoInUsablePosition(int[,] polyominoShape, int posIndex)
+        public Polyomino InstantiatePolyominoInUsablePosition(int[,] polyominoShape, int posIndex, DeskData deskData)
         {
             if (posIndex < 0 || posIndex >= usablePolyominoesPositions.Length)
             {
@@ -20,7 +20,7 @@ namespace GameAssets.Scripts.ActionPhase
             }
             
             return ActionPhaseManager.Instance.polyominoFactory.CreatePolyomino(polyominoShape, 
-                usablePolyominoesPositions[posIndex]);
+                usablePolyominoesPositions[posIndex], deskData);
         }
 
 

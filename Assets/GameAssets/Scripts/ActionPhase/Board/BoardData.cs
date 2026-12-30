@@ -10,6 +10,9 @@ namespace GameAssets.Scripts.ActionPhase
         [Header("Use cell animation data")]
         public float useCellsAnimationStartDelay;
         public float useCellsAnimationInterDelay;
+        [Tooltip("Extra wait between the last placed block and the first cleared one. The ScoreLine sound is synced with it")]
+        public float clearCellsAnimationExtraDelay = 0.22f;
+        public Block.BlockAnimationData blockAnimationData = new Block.BlockAnimationData();
         
         [Header("Game Over animation data")]
         public float gameOverAnimationStartDelay;
