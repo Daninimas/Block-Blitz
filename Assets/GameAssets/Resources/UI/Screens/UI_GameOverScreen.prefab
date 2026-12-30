@@ -1444,6 +1444,7 @@ MonoBehaviour:
   destroyOnBack: 1
   scoreValueText: {fileID: 7710343471802464699}
   hiScoreValueText: {fileID: 8924822148329133243}
+  gameOverReasonText: {fileID: 3573688788150744157}
   newRecordElements:
   - {fileID: 5961661515287180069}
   scoreColor: {r: 1, g: 0.95686275, b: 0.8627451, a: 1}
@@ -2042,7 +2043,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2418225141651020809, guid: 524a75f500ca4984baf48e0466fbc9c0, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
-      value: ExitButtonPressed
+      value: MainMenuButtonPressed
       objectReference: {fileID: 0}
     - target: {fileID: 2418225141651020809, guid: 524a75f500ca4984baf48e0466fbc9c0, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
@@ -2158,7 +2159,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8737572527067851948, guid: 524a75f500ca4984baf48e0466fbc9c0, type: 3}
       propertyPath: m_text
-      value: EXIT
+      value: MENU
       objectReference: {fileID: 0}
     - target: {fileID: 8737572527067851948, guid: 524a75f500ca4984baf48e0466fbc9c0, type: 3}
       propertyPath: m_fontColor.b
@@ -2178,7 +2179,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9056913725986477029, guid: 524a75f500ca4984baf48e0466fbc9c0, type: 3}
       propertyPath: m_Name
-      value: QuitButton
+      value: MainMenuButton
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

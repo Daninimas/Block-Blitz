@@ -16,6 +16,8 @@ namespace GameAssets.Scripts.ActionPhase
         
         private Polyomino _draggedPolyomino;
         private bool _interactable = true;
+        
+        public bool IsDragging => _draggedPolyomino != null;
 
         public event Action OnUnableToPlaceMorePolyominoes;
         public event Action<Polyomino> OnDragStarted;
@@ -138,6 +140,11 @@ namespace GameAssets.Scripts.ActionPhase
         
 
         #region Drag management
+
+        public void SetInteractable(bool interactable)
+        {
+            _interactable = interactable;
+        }
 
         /// <summary>
         /// Only one polyomino can be dragged at the same time, because the board only manages one group of hovered cells

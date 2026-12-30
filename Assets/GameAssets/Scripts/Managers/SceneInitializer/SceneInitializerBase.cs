@@ -15,6 +15,8 @@ namespace GameAssets.Scripts.Managers.SceneController
         [SerializeField] public SceneManagers managerData = new SceneManagers();
         public event Action OnManagersLoaded;
 
+        private bool _managersAttached;
+
 
         protected virtual void OnEnable()
         {
@@ -23,7 +25,23 @@ namespace GameAssets.Scripts.Managers.SceneController
 
         protected virtual void OnDisable()
         {
-            SceneController.Instance.OnSceneLoaded -= OnSceneLoaded;
+            // The persistent managers can be already destroyed when the game is closing
+            if (SceneController.Instance != null)
+                SceneController.Instance.OnSceneLoaded -= OnSceneLoaded;
+
+            DetachManagers();
+        }
+
+        // Without this, every load of the scene would leave its managers registered in the ManagersLoader
+        private void DetachManagers()
+        {
+            if (!_managersAttached)
+                return;
+
+            _managersAttached = false;
+
+            if (ManagersLoader.Instance != null)
+                ManagersLoader.Instance.DetachSceneManagers(managerData);
         }
 
         /// <summary>
@@ -33,6 +51,7 @@ namespace GameAssets.Scripts.Managers.SceneController
         {
             SceneController.Instance.OnSceneLoaded -= OnSceneLoaded;
             ManagersLoader.Instance.AttachSceneManagers(managerData);
+            _managersAttached = true;
             ManagersLoader.Instance.InitializeSceneManagers(managerData.managersSceneId, OnManagersLoaded);
         }
     }

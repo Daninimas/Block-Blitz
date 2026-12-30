@@ -15,14 +15,19 @@ namespace GameAssets.Scripts.UI.Screens
             public int finalScore;
             public int lastHiScore;
             public bool isNewRecord;
+            public bool isSurrender;
         }
         
         [SerializeField] private TMPro.TextMeshProUGUI scoreValueText;
         [SerializeField] private TMPro.TextMeshProUGUI hiScoreValueText;
+        [SerializeField] private TMPro.TextMeshProUGUI gameOverReasonText;
         [SerializeField] private GameObject[] newRecordElements;
         [SerializeField] private Color scoreColor = Color.white;
         [SerializeField] private Color newRecordScoreColor = Color.white;
         [SerializeField] private float playMusicDelay;
+
+        private const string NoSpaceReason = "THERE IS NO SPACE!";
+        private const string SurrenderReason = "YOU GAVE UP!";
 
         public override void Setup(object data)
         {
@@ -38,6 +43,7 @@ namespace GameAssets.Scripts.UI.Screens
         {
             scoreValueText.text = screenData.finalScore.ToString();
             hiScoreValueText.text = screenData.lastHiScore.ToString();
+            gameOverReasonText.text = screenData.isSurrender ? SurrenderReason : NoSpaceReason;
             
             ActivateNewRecordElements(screenData.isNewRecord);
         }
@@ -69,9 +75,11 @@ namespace GameAssets.Scripts.UI.Screens
             SceneController.Instance.ReloadScene();
         }
         
-        public void ExitButtonPressed()
+        public void MainMenuButtonPressed()
         {
-            Application.Quit();
+            ScreenManager.Instance.Show<LoadScreen>();
+            
+            SceneController.Instance.LoadScene(SceneController.SceneName.MainMenu);
         }
 
         #endregion

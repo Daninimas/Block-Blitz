@@ -62,6 +62,8 @@ namespace GameAssets.Scripts.ActionPhase
         
         public bool initialized { get; set; }
 
+        private bool _isGameOver;
+
         public event Action OnGameOver;
         
         
@@ -71,12 +73,12 @@ namespace GameAssets.Scripts.ActionPhase
         {
             UnsubscribeEvents();
 
-            desk.OnUnableToPlaceMorePolyominoes += ManageGameOver;
+            desk.OnUnableToPlaceMorePolyominoes += ManageNoSpaceGameOver;
         }
 
         private void UnsubscribeEvents()
         {
-            desk.OnUnableToPlaceMorePolyominoes -= ManageGameOver;
+            desk.OnUnableToPlaceMorePolyominoes -= ManageNoSpaceGameOver;
         }
 
         #endregion
@@ -133,18 +135,58 @@ namespace GameAssets.Scripts.ActionPhase
 
         #region Game over
 
-        private void ManageGameOver()
+        private void ManageNoSpaceGameOver()
         {
+            ManageGameOver(false);
+        }
+
+        private void ManageGameOver(bool isSurrender)
+        {
+            if (_isGameOver)
+                return;
+
+            _isGameOver = true;
+            
             var screenData = new GameOverScreen.GameOverScreenData
             {
                 finalScore = scoreController.GetCurrentScore(),
                 lastHiScore = scoreController.GetLastHiScore(),
-                isNewRecord = scoreController.IsNewRecord()
+                isNewRecord = scoreController.IsNewRecord(),
+                isSurrender = isSurrender
             };
             
             ScreenManager.Instance.Show<GameOverScreen>(screenData);
             
             OnGameOver?.Invoke();
+        }
+
+        #endregion
+
+
+        #region Surrender
+
+        /// <summary>
+        /// Asks the player for confirmation. The desk is blocked meanwhile, so another finger can't place a polyomino
+        /// </summary>
+        public void RequestSurrender()
+        {
+            if (!initialized || _isGameOver || desk.IsDragging)
+                return;
+
+            desk.SetInteractable(false);
+            ScreenManager.Instance.Show<SurrenderScreen>();
+        }
+
+        public void CancelSurrender()
+        {
+            ScreenManager.Instance.Destroy<SurrenderScreen>();
+            desk.SetInteractable(true);
+        }
+
+        public void ConfirmSurrender()
+        {
+            ScreenManager.Instance.Destroy<SurrenderScreen>();
+            ManageGameOver(true);
         }
 
         #endregion

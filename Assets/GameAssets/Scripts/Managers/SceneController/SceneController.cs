@@ -14,6 +14,7 @@ namespace GameAssets.Scripts.Managers.SceneController
     {
         public enum SceneName
         {
+            Splash,
             MainMenu,
             ActionPhase,
             Intermediate
@@ -44,7 +45,7 @@ namespace GameAssets.Scripts.Managers.SceneController
 
         private SceneController()
         {
-            currentScene = SceneName.MainMenu;
+            currentScene = SceneName.Splash;
         }
         private void OnEnable()
         {

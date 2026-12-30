@@ -7,7 +7,8 @@ Objetivo actual: mejorar game feel y apartado visual **siguiendo la estructura e
 
 - Unity 6.7 (6000.7.1f1), URP 2D, uGUI + TextMeshPro, DOTween, Input System nuevo (el antiguo está desactivado: no usar `UnityEngine.Input`). Vertical.
 - Sin asmdef propios (todo en `Assembly-CSharp`) y sin tests: los cambios se comprueban jugando en el editor.
-- **Dar a Play siempre desde `MainMenu`**: los managers persistentes solo existen en esa escena.
+- **Dar a Play siempre desde `Splash`**: los managers persistentes solo existen en esa escena, que se carga una única vez. No añadirlos a ninguna otra ni volver a cargar `Splash`: se duplicarían.
+- Escenas: `Splash` → `MainMenu` ↔ `ActionPhase`, pasando siempre por `Intermediate`.
 - `SceneController.SceneName` se convierte a build index: el orden del enum debe coincidir con Build Settings.
 - La entrada llega por el `EventSystem` de cada escena, con `InputSystemUIInputModule` y sus acciones por defecto. Una escena nueva debe usar ese módulo, no `StandaloneInputModule`.
 
@@ -24,7 +25,7 @@ Objetivo actual: mejorar game feel y apartado visual **siguiendo la estructura e
 
 ## Arquitectura
 
-**Arranque:** `SceneInitializerBase` → `ManagersLoader` → `IManageable.LoadAssets()` de cada manager, en orden. Cada manager debe poner `initialized = true`.
+**Arranque:** `SceneInitializerBase` → `ManagersLoader` → `IManageable.LoadAssets()` de cada manager, en orden. Cada manager debe poner `initialized = true`. Al salir de la escena, `SceneInitializerBase` da de baja sus managers en `ManagersLoader`.
 
 **Sistemas de gameplay (Board, Desk, CameraEffects, Score, ParticleEffects):**
 
@@ -38,7 +39,7 @@ Objetivo actual: mejorar game feel y apartado visual **siguiendo la estructura e
 
 **Añadir un sistema:** crear Controller/View/Model/Data, serializar View y Data en `ActionPhaseManager`, construirlo en `LoadAssets()` después de aquello de lo que dependa y destruirlo en `UnloadData()`. Comunicarlo con eventos de C#.
 
-**Pantallas:** heredan de `ScreenBase`; el prefab se llama `UI_<Clase>`. Se usan con `ScreenManager.Instance.Show<T>(data)` / `Hide<T>()`.
+**Pantallas:** heredan de `ScreenBase`; el prefab se llama `UI_<Clase>`. Se usan con `ScreenManager.Instance.Show<T>(data)` / `Hide<T>()`. `Hide` no oculta visualmente (salvo en `LoadScreen`): para cerrar un popup, `Destroy<T>()`.
 
 ## Flujo de una jugada
 
@@ -48,6 +49,7 @@ Objetivo actual: mejorar game feel y apartado visual **siguiendo la estructura e
 4. `Board.OnPolyominoPlacedAndScored` → `ScoreController` → `ScoreView`.
 5. `Polyomino.OnPolyominoSuccessfullyPlaced` (estático) → `Desk` destruye la pieza, repone si no quedan y comprueba game over.
 6. `Desk.OnUnableToPlaceMorePolyominoes` → `ActionPhaseManager` muestra `GameOverScreen` y lanza `OnGameOver` → el board se rellena. El récord se guarda en cuanto se supera, no aquí.
+7. Rendirse: botón del HUD → `ActionPhaseManager.RequestSurrender` → `SurrenderScreen`. El `Desk` queda bloqueado con el popup abierto; al confirmar se sigue el mismo camino de game over con `isSurrender`.
 
 ## Convenciones
 
